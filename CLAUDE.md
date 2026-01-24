@@ -1,178 +1,185 @@
-# CLAUDE.md - Projektdokumentation für mLLM Voice Assistant
+# CLAUDE.md - Project Documentation for mLLM Voice Assistant
 
-## Projektidee
+## Communication Preferences
 
-Ein **lokaler, offline-fähiger Sprachassistent für iOS**, der:
-- Spracheingabe über Apple Speech-to-Text transkribiert
-- Ein lokales LLM (TinyLLaMA/ähnliche) für Antwortgenerierung nutzt
-- Antworten per Apple Text-to-Speech vorliest
-- Erweiterbar ist durch ein Tool-System (z.B. Web-Recherche)
-
-**Kernprinzip**: Datenschutz durch lokale Verarbeitung - keine Cloud-Abhängigkeit für die KI-Inferenz.
+- **Code, comments, documentation**: Always in English
+- **Conversation with user**: German (Deutsch)
 
 ---
 
-## Aktueller Status
+## Project Idea
 
-### ✅ Implementiert (MVP)
+A **local, offline-capable voice assistant for iOS** that:
+- Transcribes voice input via Apple Speech-to-Text
+- Uses a local LLM (TinyLLaMA or similar) for response generation
+- Reads responses aloud via Apple Text-to-Speech
+- Is extensible through a tool system (e.g., web search)
 
-- [x] SwiftUI UI mit Chat-Interface
-- [x] Mikrofon-Button (Tap-to-talk)
-- [x] Live-Transkript während Aufnahme
-- [x] Statusanzeige (Listening/Thinking/Speaking/Idle)
-- [x] Apple Speech-to-Text Integration (de-DE, en-US)
-- [x] Apple Text-to-Speech Integration
-- [x] LLMBackend Protocol für Backend-Austauschbarkeit
-- [x] llama.cpp Backend (Simulation Mode)
-- [x] MLX Backend Stub mit Dokumentation
-- [x] Tool Protocol und Router
-- [x] Wikipedia Search Tool
-- [x] PromptBuilder mit Tool-Descriptions
-- [x] Conversation History Management
-- [x] Cancel/Stop Funktionalität
-- [x] Settings View
-- [x] Info.plist mit Permissions
-
-### ⏳ Noch zu tun
-
-- [ ] **llama.cpp Integration** - Echte Swift-Bindings einbinden
-- [ ] **App Icon** - Eigenes Icon erstellen
-- [ ] **Unit Tests** - Testabdeckung für Services
-- [ ] **UI Tests** - Grundlegende UI-Tests
-- [ ] **Lokalisierung** - Strings in Localizable.strings auslagern
+**Core principle**: Privacy through local processing - no cloud dependency for AI inference.
 
 ---
 
-## Offene Fragen
+## Current Status
 
-### Technisch
+### ✅ Implemented (MVP)
+
+- [x] SwiftUI UI with chat interface
+- [x] Microphone button (tap-to-talk)
+- [x] Live transcript during recording
+- [x] Status display (Listening/Thinking/Speaking/Idle)
+- [x] Apple Speech-to-Text integration (de-DE, en-US)
+- [x] Apple Text-to-Speech integration
+- [x] LLMBackend protocol for backend interchangeability
+- [x] llama.cpp backend (simulation mode)
+- [x] MLX backend stub with documentation
+- [x] Tool protocol and router
+- [x] Wikipedia search tool
+- [x] PromptBuilder with tool descriptions
+- [x] Conversation history management
+- [x] Cancel/Stop functionality
+- [x] Settings view
+- [x] Info.plist with permissions
+
+### ⏳ TODO
+
+- [ ] **llama.cpp integration** - Add real Swift bindings
+- [ ] **App icon** - Create custom icon
+- [ ] **Unit tests** - Test coverage for services
+- [ ] **UI tests** - Basic UI tests
+- [ ] **Localization** - Extract strings to Localizable.strings
+
+---
+
+## Open Questions
+
+### Technical
 
 1. **llama.cpp Swift Package**:
-   - Welche Version ist am stabilsten für iOS?
-   - Gibt es Performance-Unterschiede zwischen SPM und manueller Integration?
+   - Which version is most stable for iOS?
+   - Are there performance differences between SPM and manual integration?
 
 2. **Metal Performance Shaders**:
-   - Wie kann die Metal-Beschleunigung optimal genutzt werden?
-   - Gibt es iOS-spezifische Optimierungen?
+   - How can Metal acceleration be optimally utilized?
+   - Are there iOS-specific optimizations?
 
 3. **Memory Management**:
-   - Wie verhält sich das Modell bei App-Backgrounding?
-   - Sollte das Modell automatisch entladen werden?
+   - How does the model behave when app goes to background?
+   - Should the model be automatically unloaded?
 
-4. **Audio Session Konflikte**:
-   - Wie verhält sich die App bei eingehenden Anrufen?
-   - Bluetooth-Headset Handling?
+4. **Audio Session Conflicts**:
+   - How does the app behave with incoming calls?
+   - Bluetooth headset handling?
 
 ### UX/Design
 
 1. **Hold-to-talk vs Tap-to-talk**:
-   - Aktuell: Tap-to-talk implementiert
-   - Alternative: Hold-to-talk für kürzere Eingaben?
-   - Lösung: Beides als Option anbieten?
+   - Current: Tap-to-talk implemented
+   - Alternative: Hold-to-talk for shorter inputs?
+   - Solution: Offer both as options?
 
 2. **Conversation Memory**:
-   - Wie lang soll der Kontext sein?
-   - Automatische Zusammenfassung alter Nachrichten?
+   - How long should the context be?
+   - Automatic summarization of older messages?
 
-3. **Fehlerbehandlung UI**:
-   - Wie werden Netzwerkfehler bei Tools angezeigt?
-   - Wie wird "Modell nicht geladen" kommuniziert?
+3. **Error Handling UI**:
+   - How are network errors for tools displayed?
+   - How is "model not loaded" communicated?
 
 ---
 
-## Verbesserungsmöglichkeiten
+## Improvement Opportunities
 
-### Kurzfristig (Low-Hanging Fruit)
+### Short-term (Low-Hanging Fruit)
 
 1. **Auto-Language Detection**
    ```swift
-   // In SpeechToTextService bereits vorbereitet:
+   // Already prepared in SpeechToTextService:
    static func detectLanguage(from text: String) -> SupportedLanguage
    ```
-   - Nutzer spricht → Sprache wird erkannt → TTS antwortet in gleicher Sprache
+   - User speaks → Language is detected → TTS responds in same language
 
 2. **Haptic Feedback**
-   - Bei Start/Stop der Aufnahme
-   - Bei Empfang der Antwort
-   - Bereits in AppSettings vorbereitet
+   - On start/stop of recording
+   - On receiving response
+   - Already prepared in AppSettings
 
 3. **Keyboard Shortcut (iPad)**
-   - Leertaste für Start/Stop
-   - Escape für Abbruch
+   - Spacebar for start/stop
+   - Escape for cancel
 
-### Mittelfristig
+### Medium-term
 
-4. **TTS während Token-Stream**
+4. **TTS During Token Stream**
    ```swift
-   // Idee: Satzweise vorlesen während Generation läuft
+   // Idea: Read sentence-by-sentence while generation runs
    func streamingSpeak(onSentence: @escaping (String) -> Void)
    ```
-   - Erkennung von Satzenden (., !, ?)
-   - Vorlesen sobald Satz komplett
-   - Bessere Latenz-Wahrnehmung
+   - Detection of sentence endings (., !, ?)
+   - Read aloud as soon as sentence is complete
+   - Better perceived latency
 
 5. **Conversation Summarization**
    ```swift
-   // In PromptBuilder bereits Stub:
+   // Stub already in PromptBuilder:
    struct ConversationSummarizer {
        static func summarize(_ messages: [ChatMessage], maxLength: Int) -> String
    }
    ```
-   - Ältere Nachrichten zusammenfassen
-   - Kontext-Fenster optimal nutzen
+   - Summarize older messages
+   - Optimally use context window
 
-6. **Weitere Tools**
-   - Wetter-API (OpenWeatherMap)
-   - Kalender-Integration (EventKit)
-   - Erinnerungen (Reminders)
-   - Timer/Wecker
+6. **Additional Tools**
+   - Weather API (OpenWeatherMap)
+   - Calendar integration (EventKit)
+   - Reminders
+   - Timer/Alarm
 
 7. **Voice Activity Detection (VAD)**
-   - Automatisches Erkennen wenn Nutzer fertig ist
-   - Kein manuelles Stop nötig
-   - WebRTC VAD oder eigene Implementierung
+   - Automatic detection when user is finished
+   - No manual stop required
+   - WebRTC VAD or custom implementation
 
-### Langfristig
+### Long-term
 
 8. **On-Device Fine-Tuning**
-   - Personalisierung des Modells
-   - Lernen von Nutzer-Präferenzen
+   - Model personalization
+   - Learning user preferences
    - Core ML Training?
 
 9. **Siri Shortcuts Integration**
-   - App-Intents für Shortcuts
-   - "Hey Siri, frag meinen Assistenten..."
+   - App Intents for Shortcuts
+   - "Hey Siri, ask my assistant..."
 
 10. **Widget Support**
-    - Quick-Access Widget
-    - Complication für Apple Watch
+    - Quick-access widget
+    - Complication for Apple Watch
 
 11. **watchOS App**
-    - Companion App für Apple Watch
-    - Einfache Sprachbefehle
-    - Streaming zu iPhone für Inferenz
+    - Companion app for Apple Watch
+    - Simple voice commands
+    - Streaming to iPhone for inference
 
 12. **macOS Version**
-    - Mit echtem MLX Support
-    - Größere Modelle möglich
-    - Menu Bar App
+    - With real MLX support
+    - Larger models possible
+    - Menu bar app
 
 ---
 
-## Architektur-Entscheidungen
+## Architecture Decisions
 
-### Warum llama.cpp statt MLX?
+### Why llama.cpp instead of MLX?
 
-| Aspekt | MLX | llama.cpp |
+| Aspect | MLX | llama.cpp |
 |--------|-----|-----------|
-| iOS Support | ❌ Nein | ✅ Ja |
+| iOS Support | ❌ No | ✅ Yes |
 | Metal Accel. | ✅ | ✅ |
-| Community | Wachsend | Sehr aktiv |
-| Modelle | MLX-Format | GGUF (Standard) |
+| Community | Growing | Very active |
+| Models | MLX format | GGUF (standard) |
 
-**Entscheidung**: llama.cpp als primäres Backend, MLX-Stub für Zukunft.
+**Decision**: llama.cpp as primary backend, MLX stub for future.
 
-### Warum Protocol-basierte Backends?
+### Why Protocol-based Backends?
 
 ```swift
 protocol LLMBackend {
@@ -182,33 +189,33 @@ protocol LLMBackend {
 }
 ```
 
-- Einfacher Austausch von Backends
-- Testbarkeit (Mock-Backend)
-- Zukunftssicherheit (MLX, Core ML, etc.)
+- Easy swapping of backends
+- Testability (mock backend)
+- Future-proofing (MLX, Core ML, etc.)
 
-### Warum Tool-Tags statt Function Calling?
+### Why Tool Tags instead of Function Calling?
 
 ```
 <tool_call>{"name":"web_search","args":{"query":"..."}}</tool_call>
 ```
 
-- Funktioniert mit jedem LLM (kein spezielles Training nötig)
-- Einfach zu parsen
-- Transparent für Debugging
+- Works with any LLM (no special training required)
+- Easy to parse
+- Transparent for debugging
 
 ---
 
-## Bekannte Limitierungen
+## Known Limitations
 
-1. **Modellgröße**: Max ~3B Parameter realistisch auf iPhone
-2. **Kontextlänge**: 2048 Tokens praktisches Maximum
-3. **Latenz**: Erste Antwort kann 2-5 Sekunden dauern
-4. **Akku**: Intensive Nutzung verbraucht viel Energie
-5. **Speicher**: ~2GB für Modell + App
+1. **Model size**: Max ~3B parameters realistic on iPhone
+2. **Context length**: 2048 tokens practical maximum
+3. **Latency**: First response can take 2-5 seconds
+4. **Battery**: Intensive use consumes significant energy
+5. **Storage**: ~2GB for model + app
 
 ---
 
-## Nützliche Ressourcen
+## Useful Resources
 
 - [llama.cpp GitHub](https://github.com/ggerganov/llama.cpp)
 - [llama.cpp iOS Example](https://github.com/ggerganov/llama.cpp/tree/master/examples/llama.swiftui)
@@ -219,23 +226,23 @@ protocol LLMBackend {
 
 ---
 
-## Kommandos für Entwicklung
+## Development Commands
 
 ```bash
-# Projekt öffnen
+# Open project
 open mLLM.xcodeproj
 
-# Modell herunterladen (TinyLlama Q4)
+# Download model (TinyLlama Q4)
 curl -L -o model.gguf \
   https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/resolve/main/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf
 
-# Auf Gerät deployen (Xcode CLI)
+# Deploy to device (Xcode CLI)
 xcodebuild -project mLLM.xcodeproj -scheme mLLM -destination 'platform=iOS,name=iPhone' build
 
-# SwiftLint ausführen (falls installiert)
+# Run SwiftLint (if installed)
 swiftlint lint --path mLLM/
 ```
 
 ---
 
-*Letzte Aktualisierung: Januar 2026*
+*Last updated: January 2026*
